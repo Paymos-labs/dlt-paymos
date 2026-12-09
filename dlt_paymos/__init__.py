@@ -21,8 +21,8 @@ from collections.abc import Iterator, Mapping, Sequence
 from typing import Any
 
 import dlt
-import requests
 from dlt.sources import DltResource
+from dlt.sources.helpers import requests
 
 from ._version import __version__
 from .client import (

@@ -206,7 +206,7 @@ class WebhookVerificationResult:
 class ProblemDetails:
     """Parsed RFC 9457 / RFC 7807 Paymos Problem Details error payload."""
 
-    type: str | None = None
+    type: str | None = None  # noqa: A003
     title: str | None = None
     status: int | None = None
     detail: str | None = None

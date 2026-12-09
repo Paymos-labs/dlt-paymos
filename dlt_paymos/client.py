@@ -22,7 +22,7 @@ from email.utils import parsedate_to_datetime
 from typing import Any, Literal
 from urllib.parse import urlsplit
 
-import requests
+from dlt.sources.helpers import requests
 
 from .constants import (
     DEFAULT_BASE_DELAY_SECONDS,
@@ -330,6 +330,10 @@ def _is_idempotent_http_method(method: str) -> bool:
     return method in {"GET", "HEAD", "OPTIONS"}
 
 
+def _is_content_decoding_error(exc: BaseException) -> bool:
+    return any(cls.__name__ == "ContentDecodingError" for cls in type(exc).__mro__)
+
+
 def _is_payment_key(api_key: str) -> bool:
     return any(
         api_key.startswith(prefix) and len(api_key) > len(prefix) for prefix in PAYMENT_KEY_PREFIXES
@@ -490,7 +494,10 @@ class PaymosClient:
         self._clock: Callable[[], float] = clock if clock is not None else time.time
         self._sleep: Callable[[float], None] = sleep if sleep is not None else time.sleep
         if session is None:
-            self._session = requests.Session()
+            self._session = requests.Session(
+                timeout=self.timeout_seconds,
+                raise_for_status=False,
+            )
             self._session.trust_env = False
             self._owns_session = True
         else:
@@ -701,7 +708,7 @@ class PaymosClient:
                     allow_nan=False,
                 )
                 body_bytes = body_text.encode("utf-8")
-            except (TypeError, ValueError, UnicodeEncodeError) as exc:
+            except (TypeError, ValueError) as exc:
                 payload_error = redact_secrets(str(exc), secrets_tuple)
             if payload_error is not None:
                 raise PaymosConfigurationError(
@@ -788,11 +795,11 @@ class PaymosClient:
                     verify=True,
                     stream=True,
                 )
-            except requests.exceptions.ContentDecodingError as exc:
-                safe_msg = redact_secrets(str(exc), secrets_tuple)
-                send_error = f"Paymos API response could not be decoded: {safe_msg}"
-            except requests.exceptions.RequestException as exc:
-                if attempt < retries and can_retry_transport_and_5xx:
+            except requests.RequestException as exc:
+                if _is_content_decoding_error(exc):
+                    safe_msg = redact_secrets(str(exc), secrets_tuple)
+                    send_error = f"Paymos API response could not be decoded: {safe_msg}"
+                elif attempt < retries and can_retry_transport_and_5xx:
                     should_retry_send = True
                 else:
                     safe_msg = redact_secrets(str(exc), secrets_tuple)
@@ -844,11 +851,11 @@ class PaymosClient:
                                     f"{MAX_RESPONSE_BYTES} bytes."
                                 )
                             buf.extend(chunk)
-                    except requests.exceptions.ContentDecodingError as exc:
-                        safe_msg = redact_secrets(str(exc), secrets_tuple)
-                        stream_error = f"Paymos API response could not be decoded: {safe_msg}"
-                    except requests.exceptions.RequestException as exc:
-                        if attempt < retries and can_retry_transport_and_5xx:
+                    except requests.RequestException as exc:
+                        if _is_content_decoding_error(exc):
+                            safe_msg = redact_secrets(str(exc), secrets_tuple)
+                            stream_error = f"Paymos API response could not be decoded: {safe_msg}"
+                        elif attempt < retries and can_retry_transport_and_5xx:
                             retry_delay = min(
                                 self.base_delay_seconds * (2 ** min(attempt, 30)),
                                 MAX_RETRY_DELAY_SECONDS,
