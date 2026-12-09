@@ -787,8 +787,9 @@ class PaymosClient:
             send_error: str | None = None
             should_retry_send = False
             response: requests.Response | None = None
+            send_fn: Callable[..., requests.Response] = self._session.send
             try:
-                response = self._session.send(
+                response = send_fn(
                     prepared,
                     timeout=self.timeout_seconds,
                     allow_redirects=False,
