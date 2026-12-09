@@ -1,0 +1,101 @@
+[build-system]
+requires = ["hatchling>=1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dlt-paymos"
+version = "1.0.0"
+description = "Official Paymos source for dlt (data load tool) — maintained by Paymos Labs and compatible with dlt and dlt-hub/verified-sources (invoices, payment channels, confirmed channel deposits, and opt-in treasury balances)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+  { name = "Paymos Labs", email = "support@paymos.io" },
+]
+dependencies = [
+  "dlt>=1.7.0",
+  "requests>=2.31.0",
+]
+keywords = [
+  "dlt",
+  "dlt-source",
+  "dlthub",
+  "paymos",
+  "payments",
+  "crypto",
+  "stablecoins",
+  "usdt",
+  "usdc",
+  "xaut",
+  "etl",
+  "elt",
+  "data-pipeline",
+  "duckdb",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Database",
+  "Topic :: Internet :: WWW/HTTP",
+  "Topic :: Office/Business :: Financial",
+  "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+  "ruff>=0.8.0",
+  "duckdb>=1.0.0",
+  "build>=1.2.1",
+  "twine>=6.1.0",
+  "mypy>=1.11.0",
+  "types-requests>=2.31.0",
+]
+
+[project.urls]
+Homepage = "https://paymos.io"
+Documentation = "https://paymos.io/docs/server-sdks"
+Repository = "https://github.com/Paymos-labs/dlt-paymos"
+Issues = "https://github.com/Paymos-labs/dlt-paymos/issues"
+Changelog = "https://github.com/Paymos-labs/dlt-paymos/blob/main/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["dlt_paymos"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/dlt_paymos",
+  "/examples",
+  "/tests",
+  "/README.md",
+  "/CHANGELOG.md",
+  "/LICENSE",
+  "/pyproject.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "S105", "S106"]
+"examples/**/*.py" = ["S105", "S106"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+pretty = true
