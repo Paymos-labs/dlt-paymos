@@ -291,6 +291,7 @@ def _validate_limit(limit: int | None) -> int | None:
 
 
 def _parse_status_filter(status: Any, allowed: frozenset[str] | None) -> str | list[str]:
+    statuses: list[str]
     if isinstance(status, str):
         if "\x00" in status or _CONTROL_OR_C1_RE.search(status) or not status.strip():
             raise PaymosConfigurationError("Parameter 'status' must be a non-empty string.")
